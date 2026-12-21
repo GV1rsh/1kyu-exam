@@ -1838,6 +1838,218 @@ svg.crest:not(.brand svg) {
     padding: 0;
   }
 }
+
+/* Theory library */
+.pack-actions,
+.examples,
+.bank-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pack-actions {
+  margin: 18px 0 24px;
+}
+.pack-actions a {
+  padding: 8px 16px;
+  height: auto;
+  min-height: 50px;
+  text-align: center;
+}
+.word-finder input,
+.bank-filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: #fffefa;
+  padding: 13px 15px;
+  font-size: 16px;
+  border: 1px solid #cfcec8;
+  border-radius: 12px;
+  scroll-margin-top: 12px;
+}
+.examples {
+  margin: 10px 0 22px;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.examples button {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 24px;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.word-switch:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #ebe9e3;
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 15px;
+}
+.word-switch button {
+  font-weight: 750;
+  border-radius: 9px;
+  padding: 10px 0;
+  color: var(--soft);
+}
+.word-switch button[aria-pressed="true"] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 2px 6px #34241b12;
+}
+.word-list,
+.bank-item {
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.word-entry {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.word-entry + .word-entry {
+  border-top: 1px solid var(--line);
+}
+.inner .word-entry strong {
+  font-size: 17px;
+}
+.word-example {
+  text-align: left;
+  color: #a6291c;
+  font-size: 14px;
+  font-weight: 750;
+  margin-top: 6px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.word-example:hover,
+.examples button:hover {
+  text-decoration: underline;
+}
+.word-parts {
+  margin: 14px 0;
+  padding: 5px 14px;
+  background: #f7f3ed;
+  border-radius: 12px;
+}
+.word-parts div {
+  display: grid;
+  grid-template-columns: minmax(72px, 26%) 1fr;
+  gap: 12px;
+  padding: 7px 0;
+}
+.word-parts div + div {
+  border-top: 1px solid #e8e1d8;
+}
+.word-parts dt {
+  color: #a6291c;
+  font-weight: 800;
+}
+.word-parts dd {
+  margin: 0;
+  color: var(--ink);
+}
+.inner .word-card p {
+  margin: 10px 0;
+}
+.bank-line {
+  justify-content: space-between;
+  margin: 14px 0;
+}
+.bank-line label {
+  cursor: pointer;
+  font-size: 15px;
+  gap: 7px;
+  min-height: 36px;
+}
+.bank-line input {
+  accent-color: var(--red);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.bank-item {
+  margin-bottom: 10px;
+}
+.bank-item summary {
+  position: relative;
+  display: block;
+  padding: 16px 42px 16px 18px;
+  list-style: none;
+}
+.bank-item summary::-webkit-details-marker {
+  display: none;
+}
+.bank-item summary:after {
+  content: "+";
+  position: absolute;
+  right: 17px;
+  top: 10px;
+  font-size: 24px;
+  color: var(--red);
+  font-weight: 600;
+}
+.bank-item[open] summary:after {
+  content: "−";
+}
+.bank-item summary small {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.bank-item summary span {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+  margin-top: 5px;
+}
+.bank-item > div {
+  border-top: 1px solid var(--line);
+  margin: 0 18px;
+  padding: 14px 0 16px;
+}
+.inner .bank-item strong {
+  color: #216247;
+  font-size: 17px;
+}
+.inner .bank-item p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+@media (max-width: 520px) {
+  .pack-actions a {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    font-size: 15px;
+  }
+  .word-entry {
+    padding: 15px 13px;
+    gap: 10px;
+    grid-template-columns: 36% 1fr;
+  }
+  .word-switch button {
+    font-size: 15px;
+  }
+  .examples span {
+    display: none;
+  }
+  .word-parts {
+    font-size: 15px;
+    padding: 4px 10px;
+  }
+  .inner .row:has(+ progress) {
+    overflow-wrap: anywhere;
+  }
+}
 </style>
   <!--
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -2219,6 +2431,529 @@ const techniques = [
   ["Ude-hishigi-sankaku-gatame", "https://www.youtube.com/watch?v=QmmliwIaee0&t=52s", "WefAmW4azhk", "Болевой на локоть из положения треугольника. Сравни с Sankaku-jime."],
   ["Ashi-garami", "https://www.youtube.com/watch?v=3YXH_LrcqNc", "BWWb0GoAtZw", "Запрещённый болевой на ногу с обвивом. Только распознавание."]
 ];
+</script>
+    <script>// Indexes identify saved questions. Append new entries, sort only for display.
+// Meanings refer to the judo context. An optional fourth field distinguishes homonyms.
+const vocabulary = [
+  ["Sode", "рукав", "varrukas"],
+  ["Tsuri", "подъём, подтягивание вверх", "üles tõstmine"],
+  ["Komi", "движение внутрь, втягивание", "sissepoole liikumine"],
+  ["Koshi / Goshi", "бедро, область таза", "puus"],
+  ["O", "большой", "suur"],
+  ["Ko", "малый", "väike"],
+  ["Soto", "снаружи", "väljastpoolt"],
+  ["Uchi", "изнутри", "seestpoolt"],
+  ["Gari", "подбив, скашивание", "niitmine"],
+  ["Gake / Kake", "зацеп", "haakimine", "Ko-soto-gake"],
+  ["Otoshi", "сбрасывание вниз", "langetamine"],
+  ["Harai / Barai", "подсечка, сметание", "pühkimine"],
+  [
+    "Gaeshi / Kaeshi",
+    "ответное действие, переворот",
+    "vastuvõte või ümberpööramine",
+  ],
+  ["Guruma / Kuruma", "колесо", "ratas"],
+  ["Nage", "бросок", "heide"],
+  ["Seoi", "взятие на спину", "selga võtmine"],
+  [
+    "Ippon",
+    "одна рука в этом броске",
+    "üks käsi selles heites",
+    "Ippon-seoi-nage",
+  ],
+  ["Tai", "тело, корпус", "keha"],
+  ["Kata", "плечо", "õlg", "Kata-guruma"],
+  ["Sukui", "подхватывание снизу", "alt üles kühveldamine"],
+  ["Obi", "пояс", "vöö"],
+  ["Uki", "плавающий, лишённый устойчивой опоры", "hõljuv"],
+  ["Sumi", "угол", "nurk"],
+  ["Yama", "гора", "mägi"],
+  ["Arashi", "буря", "torm"],
+  ["Tori", "взятие, захват", "haaramine", "Obi-tori-gaeshi"],
+  ["Morote / Ryote", "обе руки", "mõlemad käed"],
+  ["Kuchiki", "трухлявое дерево", "pehkinud puu"],
+  ["Taoshi", "сваливание", "ümberlükkamine"],
+  ["Kibisu", "пятка", "kand"],
+  ["Mata", "бедро, пространство между ног", "reis, jalgade vahe"],
+  ["Sukashi", "уклонение, пропуск атаки мимо", "rünnaku eest põiklemine"],
+  ["Hane", "пружинящий подбив", "vetruv tõste"],
+  ["Utsuri", "перенос, перемещение", "üleviimine"],
+  ["Ushiro", "сзади, назад", "taga, taha"],
+  ["Hiza", "колено", "põlv"],
+  ["De", "выходящая вперёд, шагающая", "ette liikuv"],
+  ["Ashi", "нога, стопа", "jalg"],
+  ["Okuri", "сопровождение, продвижение вслед", "kaasa suunamine"],
+  ["Sasae", "упор, остановка шага", "toestamine, sammu tõkestamine"],
+  ["Tsubame", "ласточка", "pääsuke"],
+  ["Tomoe", "завиток, круговая дуга", "keeris, ringikujuline kaar"],
+  ["Hiki", "тяга к себе", "enda poole tõmbamine"],
+  ["Tawara", "мешок риса", "riisikott"],
+  ["Ura", "обратная, тыльная сторона", "tagakülg"],
+  ["Yoko", "бок, в сторону", "külg, kõrvale"],
+  ["Tani", "долина", "org"],
+  ["Maki", "оборачивание, скручивание", "ümbermähkimine"],
+  ["Waza", "техника, приём", "tehnika, võte"],
+  ["Wakare", "разделение, расхождение", "eraldumine"],
+  ["Daki", "обхват туловища", "ümbert haaramine"],
+  ["Kani", "краб", "krabi"],
+  ["Basami / Hasami", "ножницы", "käärid"],
+  ["Kawazu", "Кавадзу, имя в названии приёма", "Kawazu, nimi võtte nimetuses"],
+  ["Kesa", "перевязь через плечо, диагональ", "üle õla kantav rüü, diagonaal"],
+  ["Gatame / Katame", "фиксация, контроль", "fikseerimine, kontroll"],
+  ["Kuzure", "изменённый вариант", "muudetud variant"],
+  ["Kami", "сверху, со стороны головы", "ülalt, pea poolt"],
+  ["Shiho", "четыре направления", "neli suunda"],
+  ["Tate", "вдоль, продольно", "pikuti"],
+  ["Nami", "обычный, прямой вариант", "tavaline variant"],
+  ["Juji", "крест, скрещивание", "rist, ristamine"],
+  ["Jime / Shime", "сдавливание, удушение", "pigistamine, kägistamine"],
+  ["Gyaku", "обратный порядок, перевёрнутый захват", "vastupidine haare"],
+  [
+    "Kata",
+    "одна сторона, односторонний",
+    "üks pool, ühepoolne",
+    "Kata-juji-jime",
+  ],
+  ["Hadaka", "голый, без захвата одежды", "paljas, riietest haaramata"],
+  ["Eri", "воротник, отворот", "krae, reväär"],
+  ["Kataha", "одно крыло", "üks tiib"],
+  ["Katate", "одна кисть", "üks käsi"],
+  ["Tsukkomi", "проталкивание", "sisse surumine"],
+  ["Sankaku", "треугольник", "kolmnurk"],
+  ["Do", "туловище", "kere", "Do-jime"],
+  ["Ude", "рука от плеча до кисти", "käsivars"],
+  ["Garami / Karami", "обвив, переплетение", "põimimine"],
+  ["Hishigi", "рычаг, разгибание сустава", "liigese sirutamine, kang"],
+  ["Waki", "подмышка, область под рукой", "kaenlaauk"],
+  ["Hara", "живот", "kõht"],
+  ["Te", "кисть, рука", "käsi, käelaba"],
+  ["Tsurikomi", "подъём с тягой внутрь", "tõstmine ja sisse tõmbamine"],
+  ["Makikomi", "скручивание с увлечением за собой", "kaasa keeramine"],
+  ["Hikikomi", "затягивание на себя", "enda peale tõmbamine"],
+  ["Ju", "мягкость, уступчивость", "pehmus, järeleandlikkus"],
+  ["Do", "путь, принцип", "tee, põhimõte", "Judo"],
+  ["Judo", "мягкий путь", "pehme tee"],
+  ["Uke", "партнёр, принимающий приём", "võtte vastuvõtja"],
+  ["Tori", "партнёр, выполняющий приём", "võtte sooritaja", "роль партнёра"],
+  ["Judoka", "дзюдоист", "judoga tegeleja"],
+  ["Sensei", "учитель, тренер", "õpetaja, treener"],
+  [
+    "Sempai / Senpai",
+    "старший, более опытный ученик",
+    "vanem, kogenum õpilane",
+  ],
+  ["Judogi", "форма для дзюдо", "judovorm"],
+  ["Kimono", "традиционная японская одежда", "traditsiooniline Jaapani rõivas"],
+  ["Uwagi", "куртка дзюдоги", "judojakk"],
+  ["Zubon", "брюки", "püksid"],
+  ["Zori", "сандалии, тапочки", "sandaalid, sussid"],
+  ["Aka", "красный", "punane"],
+  ["Shiro", "белый", "valge"],
+  ["Migi", "правая сторона", "parem pool"],
+  ["Hidari", "левая сторона", "vasak pool"],
+  ["Mae", "вперёд, спереди", "ette, ees"],
+  ["Dojo", "зал для занятий", "treeningsaal"],
+  ["Tatami", "мат для занятий", "judomatt"],
+  ["Taiso", "гимнастика, разминка", "võimlemine, soojendus"],
+  ["Kotai / Kootai", "смена партнёров", "partnerite vahetus"],
+  ["Seiza", "традиционное положение сидя на коленях", "põlvitusiste"],
+  ["Rei", "поклон, приветствие", "kummardus, tervitus"],
+  ["Ritsu-rei", "поклон стоя", "kummardus seistes"],
+  ["Za-rei", "поклон на коленях", "kummardus põlvitusistes"],
+  [
+    "Seiryoku zenyo",
+    "наиболее эффективное использование энергии",
+    "energia tõhusaim kasutamine",
+  ],
+  ["Jita kyoei", "взаимная помощь и процветание", "vastastikune abi ja heaolu"],
+  ["Kuzushi", "выведение из равновесия", "tasakaalust välja viimine"],
+  [
+    "Tsukuri",
+    "подготовка позиции, вход в бросок",
+    "heite ettevalmistus, sisseastumine",
+  ],
+  ["Kake", "завершение броска", "heite lõpetamine", "фаза броска"],
+  [
+    "Kata",
+    "установленная форма выполнения техник",
+    "etteantud tehnikate vorm",
+    "Nage-no-kata",
+  ],
+  ["Kumi-kata", "способ захвата", "haardeviis"],
+  ["Ai-yotsu", "одноимённые стойки партнёров", "samanimelised asendid"],
+  ["Kenka-yotsu", "разноимённые стойки партнёров", "erinimelised asendid"],
+  ["Hikite", "тянущая рука", "tõmbav käsi"],
+  ["Tsurite", "поднимающая рука", "tõstev käsi"],
+  ["Shizentai", "естественная стойка", "loomulik asend"],
+  ["Jigotai", "защитная стойка", "kaitseasend"],
+  ["Shintai", "передвижение по татами", "liikumine tatamil"],
+  ["Ayumi-ashi", "обычный шаг с чередованием ног", "tavaline kõnnisamm"],
+  ["Tsugi-ashi", "приставной шаг", "juurdevõtusamm"],
+  ["Tai-sabaki", "перемещение и поворот корпуса", "keha liikumine ja pööre"],
+  ["Mawari", "поворот, вращение", "pöördumine"],
+  ["Mae-sabaki", "перемещение корпуса вперёд", "keha liikumine ette"],
+  ["Ushiro-sabaki", "перемещение корпуса назад", "keha liikumine taha"],
+  ["Mae-mawari-sabaki", "поворот с шагом вперёд", "pööre ette astudes"],
+  ["Ushiro-mawari-sabaki", "поворот с шагом назад", "pööre taha astudes"],
+  ["Ukemi", "самостраховка при падении", "kukkumistehnika"],
+  ["Mae-ukemi", "страховка при падении вперёд", "ette kukkumine"],
+  ["Mae-mawari-ukemi", "страховка при перекате вперёд", "ette veeremine"],
+  ["Ushiro-ukemi", "страховка при падении назад", "taha kukkumine"],
+  ["Yoko-ukemi", "страховка при падении на бок", "küljele kukkumine"],
+  ["Renraku-waza", "комбинация разных приёмов", "eri võtete kombinatsioon"],
+  [
+    "Renzoku-waza",
+    "последовательное повторение атаки",
+    "rünnaku järjestikune kordamine",
+  ],
+  ["Kaeshi-waza", "контрприёмы", "vastuvõtted"],
+  ["Tokui-waza", "любимая техника", "lemmiktehnika"],
+  ["Fusegi", "защита от приёма", "kaitse võtte eest"],
+  [
+    "Uchikomi",
+    "повторные входы без завершения броска",
+    "korduvad heitesse sisenemised",
+  ],
+  ["Nagekomi", "повторные броски с завершением", "korduvad heited"],
+  ["Randori", "свободная учебная схватка", "vaba treeningmaadlus"],
+  ["Shiai", "соревновательная схватка", "võistluskohtumine"],
+  ["Nage-waza", "техника бросков", "heitetehnika"],
+  ["Tachi-waza", "броски из стойки", "püstiasendis heited"],
+  ["Sutemi-waza", "броски с собственным падением", "ohverdusheited"],
+  [
+    "Ma-sutemi-waza",
+    "броски с падением на спину",
+    "selili langedes tehtavad heited",
+  ],
+  [
+    "Yoko-sutemi-waza",
+    "броски с падением на бок",
+    "küljele langedes tehtavad heited",
+  ],
+  ["Te-waza", "броски руками", "käteheited"],
+  ["Koshi-waza", "броски бедром", "puusaheited"],
+  ["Ashi-waza", "броски ногами", "jalaheited"],
+  ["Katame-waza", "техники контроля", "kontrollitehnikad"],
+  ["Ne-waza", "техника борьбы в партере", "maasmaadluse tehnika"],
+  ["Osaekomi-waza", "техника удержаний", "kinnihoidmistehnika"],
+  ["Shime-waza", "удушающие приёмы", "kägistamisvõtted"],
+  ["Kansetsu-waza", "болевые приёмы на суставы", "liigeselukud"],
+  ["Hajime", "начинайте", "alustage"],
+  ["Mate / Matte", "остановитесь", "peatage tegevus"],
+  ["Sore-made", "конец схватки", "kohtumise lõpp"],
+  ["Sono-mama", "сохраняйте положение, не двигайтесь", "ärge liigutage"],
+  [
+    "Yoshi",
+    "продолжайте после остановки в партере",
+    "jätkake pärast peatamist maas",
+  ],
+  ["Maitta", "сдаюсь", "annan alla"],
+  ["Osaekomi", "команда о начале отсчёта удержания", "kinnihoidmise aja algus"],
+  ["Toketa", "удержание сорвано", "kinnihoidmine katkes"],
+  ["Shido", "предупреждение за нарушение", "hoiatus rikkumise eest"],
+  ["Hansoku-make", "дисквалификация", "diskvalifitseerimine"],
+  ["Yuko", "оценка ниже вадза-ари", "waza-ari'st madalam hinne"],
+  [
+    "Waza-ari",
+    "оценка ниже иппона и выше юко",
+    "ipponist madalam ja yukost kõrgem hinne",
+  ],
+  [
+    "Ippon",
+    "высшая оценка, чистая победа",
+    "kõrgeim hinne, puhas võit",
+    "оценка судьи",
+  ],
+  [
+    "Waza-ari-awasete-ippon",
+    "два вадза-ари дают иппон",
+    "kaks waza-ari annavad ipponi",
+  ],
+  [
+    "Fusen-gachi",
+    "победа из-за неявки соперника",
+    "võit vastase mitteilmumise tõttu",
+  ],
+  [
+    "Kiken-gachi",
+    "победа при отказе соперника продолжать",
+    "võit vastase loobumisel",
+  ],
+  ["Ippon-gachi", "победа иппоном", "võit ipponiga"],
+  ["Hikiwake", "ничья", "viik"],
+  ["Hantei", "решение судей", "kohtunike otsus"],
+  ["Kyu", "ученическая степень", "õpilasaste"],
+  ["Dan", "мастерская степень", "meistriaste"],
+];
+
+const termIds = vocabulary.map((_, i) => "word:" + i);
+function cleanTerm(text) {
+  // Fold spaces in romanized names, but keep Russian word boundaries.
+  return text
+    .toLowerCase()
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f‐‑–—-]/g, "")
+    .replace(/([a-z])\s+(?=[a-z])/g, "$1")
+    .replace(/\s+/g, " ");
+}
+const wordLookup = new Map();
+for (const row of vocabulary) {
+  for (const alias of row[0].toLowerCase().split(" / ")) {
+    if (!wordLookup.has(alias)) wordLookup.set(alias, row);
+  }
+}
+const compounds = {
+  tsurikomi: ["tsuri", "komi"],
+  makikomi: ["maki", "komi"],
+  hikikomi: ["hiki", "komi"],
+};
+const nameParts = techniques.map(([name]) =>
+  name
+    .toLowerCase()
+    .split("-")
+    .flatMap((part) => compounds[part] || [part])
+    .map((part) => {
+      // Kata in Kata-juji-jime means one side, whereas in Kata-guruma it means shoulder.
+      const row =
+        part === "kata" && name === "Kata-juji-jime"
+          ? vocabulary.find((v) => v[3] === name)
+          : wordLookup.get(part);
+      return [part, row];
+    }),
+);
+const termExamples = vocabulary.map((row) =>
+  techniques
+    .filter(
+      ([name], i) =>
+        nameParts[i].some(([, word]) => word === row) ||
+        (Object.hasOwn(compounds, row[0].toLowerCase()) &&
+          name.toLowerCase().split("-").includes(row[0].toLowerCase())),
+    )
+    .map((t) => t[0]),
+);
+const aliases = {
+  sode: "содэ соде",
+  goshi: "госи гоши коши коси",
+  gari: "гари",
+  uchi: "учи ути",
+  soto: "сото",
+  ashi: "аси аши",
+  harai: "хараи бараи",
+  otoshi: "отоси отоши",
+  guruma: "гурума",
+  nage: "нагэ наге",
+  kata: "ката",
+  tsuri: "цури тсури",
+  komi: "коми",
+  seoi: "сэой сеои",
+  hiza: "хиза",
+  kesa: "кэса кеса",
+  gatame: "гатамэ гатаме",
+  jime: "дзимэ джиме дзиме",
+};
+const wordSearch = vocabulary.map((row) =>
+  row[0]
+    .toLowerCase()
+    .split(" / ")
+    .flatMap((w) => [w, ...(aliases[w]?.split(" ") || [])])
+    .concat(row.slice(1, 3))
+    .map(cleanTerm),
+);
+const nameSearch = techniques.map(([name], i) => [
+  cleanTerm(name),
+  ...nameParts[i].flatMap(([part, row]) => [
+    part,
+    ...wordSearch[vocabulary.indexOf(row)],
+  ]),
+]);
+function wordMeaning(i, lang) {
+  const [word, ru, et, context] = vocabulary[i];
+  const example = context || termExamples[i][0];
+  const etContext =
+    {
+      "роль партнёра": "partneri roll",
+      "оценка судьи": "kohtuniku hinne",
+      "фаза броска": "heite faas",
+    }[example] || example;
+  return {
+    title: "Словарь дзюдо",
+    name: lang
+      ? `Что означает «${word}»${example ? " (" + example + ")" : ""}?`
+      : `Mida tähendab „${word}“${example ? " (" + etContext + ")" : ""}?`,
+    correct: lang ? ru : et,
+    // Preserve the answer positions when switching languages.
+    others: vocabulary.map((row) => row[lang ? 1 : 2]),
+    note: `${word} — ${ru}. По-эстонски — ${et}.${termExamples[i].length ? " Пример — " + termExamples[i][0] + "." : ""}`,
+  };
+}
+function breakdown(id) {
+  return `<dl class="word-parts">${nameParts[id].map(([part, word]) => `<div><dt>${part}</dt><dd>${word[1]}</dd></div>`).join("")}</dl>`;
+}
+function dictionary() {
+  return (
+    page(
+      "Словарь дзюдо",
+      "Ищи по-японски, по-русски или по-эстонски. В названии приёма одно слово может менять звучание, например koshi → goshi.",
+      "theory",
+      "Теория",
+    ) +
+    packActions("words") +
+    `<div class="word-finder"><input id="word-search" type="search" autocomplete="off" placeholder="Sode, рукав, varrukas…" aria-label="Поиск по словарю" oninput="showWords()">
+    <div class="examples"><span>Примеры</span>${["Sode", "O-soto-gari", "Goshi"].map((w) => `<button onclick="lookupWord('${w}')">${w}</button>`).join("")}</div></div>
+    <div class="word-switch"><button aria-pressed="true" onclick="showWords(false)">Слова · ${vocabulary.length}</button><button aria-pressed="false" onclick="showWords(true)">Приёмы · ${techniques.length}</button></div>
+    <section id="word-results"></section>`
+  );
+}
+function lookupWord(value) {
+  const input = document.getElementById("word-search");
+  input.value = value;
+  showWords();
+  input.scrollIntoView({ block: "start" });
+}
+function showWords(names = false) {
+  const query = cleanTerm(document.getElementById("word-search").value);
+  const tabs = main.querySelector(".word-switch");
+  tabs.hidden = !!query;
+  tabs.children[0].setAttribute("aria-pressed", !names);
+  tabs.children[1].setAttribute("aria-pressed", names);
+  const match = (keys) => keys.some((k) => k.includes(query));
+  const order = (keys, i, j) =>
+    Number(keys[j].includes(query)) - Number(keys[i].includes(query));
+  const words =
+    !query && names
+      ? []
+      : range(vocabulary.length)
+          .filter((i) => match(wordSearch[i]))
+          .sort(
+            (i, j) =>
+              order(wordSearch, i, j) ||
+              vocabulary[i][0].localeCompare(vocabulary[j][0], "en"),
+          );
+  const moves =
+    !query && !names
+      ? []
+      : range(techniques.length)
+          .filter((i) => match(nameSearch[i]))
+          .sort(
+            (i, j) =>
+              order(nameSearch, i, j) ||
+              techniques[i][0].localeCompare(techniques[j][0], "en"),
+          );
+  const entries = words.map((i) => {
+    const [label, ru, et, context] = vocabulary[i];
+    const examples = termExamples[i];
+    return `<article class="word-entry"><div><strong>${label}</strong>${context ? `<small>${context}</small>` : ""}</div><div>${ru}<small lang="et">ET · ${et}</small>
+     ${examples.length ? `<button class="word-example" onclick="lookupWord('${examples[0]}')">${examples[0]} →</button>` : ""}</div></article>`;
+  });
+  const cards = moves.map(
+    (
+      i,
+    ) => `<article class="panel word-card"><strong>${techniques[i][0]}</strong><small>${groups[group(i)]}${forbidden.has(i) ? " · Только распознавание" : ""}</small>
+    ${breakdown(i)}<p>${techniques[i][3]}</p>${guideDetails(i, false)}</article>`,
+  );
+  const head = (text, n) => (query ? `<h3>${text} · ${n}</h3>` : "");
+  const list = entries.length
+    ? head("Слова", entries.length) +
+      '<div class="word-list">' +
+      entries.join("") +
+      "</div>"
+    : "";
+  const techniquesList = cards.length
+    ? head("Приёмы", cards.length) + cards.join("")
+    : "";
+  document.getElementById("word-results").innerHTML =
+    !entries.length && !cards.length
+      ? "<p>Ничего не найдено. Попробуй часть названия или перевод.</p>"
+      : query && entries.length > 5 && cards.length > 0 && cards.length <= 3
+        ? techniquesList + list
+        : list + techniquesList;
+}
+</script>
+    <script>// The bank, quick sets and full runs reuse the same IDs as the current quizzes.
+function makePacks() {
+  const sections = {
+    words: ["Словарь дзюдо", termIds],
+    exam: ["Вопросы 1 кю", range(exam.length)],
+    study: ["Конспекты", lessonIds.flat()],
+    groups: ["Группы техник", classify],
+    identify: ["Узнай приём", recognize],
+  };
+  titles.forEach(
+    (title, i) => (sections["dan" + i] = [title + " · DAN", ids[i]]),
+  );
+  return {
+    all: ["Все разделы", Object.values(sections).flatMap(([, items]) => items)],
+    ...sections,
+  };
+}
+function packForTest(type) {
+  const m = /^(quick|full)-([a-z0-9]+)$/.exec(type);
+  return m && Object.hasOwn(packs, m[2]) ? m[2] : null;
+}
+function packActions(key) {
+  const size = packs[key][1].length;
+  function action(mode, label) {
+    const type = mode + "-" + key;
+    const saved = state.quiz?.type === type ? state.quiz : state.paused[type];
+    const caption = saved
+      ? "Продолжить · " + (saved.index + 1) + "/" + saved.list.length
+      : label;
+    return `<a class="${mode === "full" ? "primary" : "outline"}" href="#${type}">${caption}</a>`;
+  }
+  return `<div class="pack-actions">${action("full", "Пройти все · " + size)}${size > 10 ? action("quick", "10 вопросов") : ""}</div>`;
+}
+function bank(key) {
+  return (
+    page(
+      "Все вопросы",
+      "Выбери тему и пройди её целиком или по 10 вопросов. Можно остановиться и продолжить позже. Проходного балла здесь нет.",
+      "theory",
+      "Теория",
+    ) +
+    `<div class="bank-filters"><select id="bank-section" aria-label="Раздел вопросов" onchange="location.hash='bank-'+this.value">
+      ${Object.entries(packs)
+        .map(
+          ([k, [title, list]]) =>
+            `<option value="${k}" ${k === key ? "selected" : ""}>${title} · ${list.length}</option>`,
+        )
+        .join("")}</select></div>
+    ${packActions(key)}
+    <div class="bank-filters"><input type="search" placeholder="Поиск по вопросам и ответам" aria-label="Поиск по вопросам и ответам" oninput="filterBank(this.value)"></div>
+    <div class="bank-line"><small id="bank-count" aria-live="polite"></small><label><input id="show-answers" type="checkbox" onchange="revealAnswers()">Все ответы</label></div>
+    <div id="bank-items">${packs[key][1]
+      .map((id, i) => {
+        const ru = question(id, 1);
+        const et = question(id, 0);
+        const mainAnswer = ru.answers[letters.indexOf(ru.answer)];
+        const translation = et.answers[letters.indexOf(et.answer)];
+        const heading =
+          ru.title ||
+          (typeof id === "number" ? "1 кю" : titles[id.split("-")[0]]);
+        return `<details class="bank-item">
+        <summary><small>${i + 1} · ${heading}</small><b>${ru.name}</b>${ru.name !== et.name ? `<span lang="et">${et.name}</span>` : ""}</summary>
+        <div><strong>${mainAnswer}</strong>${translation !== mainAnswer ? `<small lang="et">${translation}</small>` : ""}${(ru.title && !String(id).startsWith("word:")) || typeof id === "number" ? `<p>${ru.note}</p>` : ""}</div>
+      </details>`;
+      })
+      .join("")}</div>`
+  );
+}
+function filterBank(value) {
+  const needle = cleanTerm(value);
+  let count = 0;
+  for (const entry of document.querySelectorAll(".bank-item")) {
+    entry.hidden =
+      needle !== "" && !cleanTerm(entry.textContent).includes(needle);
+    if (!entry.hidden) count++;
+  }
+  document.getElementById("bank-count").textContent = count
+    ? "Вопросов · " + count
+    : "Нет совпадений";
+}
+function revealAnswers() {
+  const show = document.getElementById("show-answers").checked;
+  document.querySelectorAll(".bank-item").forEach((d) => (d.open = show));
+}
 </script>
     <script>// Canonical names keep the explanations independent of the order of the exam bank.
 // Each entry describes a typical demonstration and a detail to compare on video.
@@ -2663,7 +3398,7 @@ document.addEventListener(
   true,
 );
 
-function guideBody(id, includeGroup = true) {
+function guideBody(id, includeGroup = true, includeParts = true) {
   const name = techniques[id][0];
   const [motion, contrast] = guides[name];
   const caution = forbidden.has(id)
@@ -2672,6 +3407,7 @@ function guideBody(id, includeGroup = true) {
       ? "Только в зале под контролем тренера. При сигнале сдачи сразу отпусти партнёра."
       : "";
   return `<div class="guide-body">${includeGroup ? `<b>${groups[group(id)]}</b>` : ""}
+    ${includeParts ? breakdown(id) : ""}
     <p>${motion}</p>
     ${guideVideo(id)}
     <div class="guide-key"><b>На что обратить внимание</b><p>${contrast}</p></div>
@@ -2679,11 +3415,17 @@ function guideBody(id, includeGroup = true) {
     <small>Тори выполняет приём, уке принимает его.</small></div>`;
 }
 
-function guideDetails(id) {
-  return `<details class="guide"><summary>Объяснение приёма</summary>${guideBody(id)}</details>`;
+function guideDetails(id, includeParts = true) {
+  return `<details class="guide"><summary>Объяснение приёма</summary>${guideBody(id, true, includeParts)}</details>`;
 }
 
 function questionGuide(id) {
+  if (/^word:/.test(id)) {
+    const example = termExamples[Number(id.split(":")[1])][0];
+    return example
+      ? guideDetails(techniques.findIndex(([name]) => name === example))
+      : "";
+  }
   if (!/^(group|clue):/.test(id)) return "";
   return guideDetails(Number(id.split(":")[1]));
 }
@@ -2927,7 +3669,7 @@ function setTarget(value) {
   main.innerHTML = plan();
 }
 function recordReview(id, correct) {
-  if (!allStudy.includes(id)) return;
+  if (!allStudy.includes(id) && !termIds.includes(id)) return;
   const level = correct ? Math.min((state.reviews[id]?.level || 0) + 1, 5) : 0;
   state.reviews[id] = { level, due: today() + [0, 1, 3, 7, 14, 30][level] };
 }
@@ -3045,6 +3787,9 @@ function lesson(i) {
     movie = lessonVideos[i];
   return (
     page(title, desc, "study", "Конспекты") +
+    ([7, 8, 9].includes(i)
+      ? link("terms", "Словарь дзюдо", "Все термины и разбор названий")
+      : "") +
     (movie
       ? video("https://www.youtube.com/watch?v=" + movie[0], movie[1])
       : i === 0
@@ -3065,15 +3810,17 @@ function lesson(i) {
   );
 }
 // Stable options keep restored answers and the review screen in sync.
-function generatedQuestion(id) {
+function generatedQuestion(id, lang = state.lang) {
   const [kind, a, b] = id.split(":");
   const i = +a,
     j = +b;
   let title, name, correct, others, note;
-  if (kind === "lesson") {
+  if (kind === "word") {
+    ({ title, name, correct, others, note } = wordMeaning(i, lang));
+  } else if (kind === "lesson") {
     const rows = lessons[i][2];
     title = lessons[i][0];
-    name = rows[j][state.lang ? 2 : 1];
+    name = rows[j][lang ? 2 : 1];
     correct = rows[j][0];
     others = rows.map((r) => r[0]);
     note = rows[j][3];
@@ -3082,7 +3829,7 @@ function generatedQuestion(id) {
     const g = group(i);
     if (kind === "group") {
       title = "Классификация";
-      name = state.lang
+      name = lang
         ? "К какой группе относится " + tech + "?"
         : "Millisesse gruppi kuulub " + tech + "?";
       const names = groups.map((s) => s.split(" · ")[0]);
@@ -3391,9 +4138,10 @@ const Backup = (() => {
   const ticketKey = (k) => /^[0-5]$/.test(k) || k === "random";
   const testName = (s) =>
     typeof s === "string" &&
-    /^(exam|mix|theorytest|drill|daily|groups|identify|mistakes|topic[0-3]|check([0-9]|1[0-5]))$/.test(
-      s,
-    );
+    (!!packForTest(s) ||
+      /^(exam|mix|theorytest|drill|daily|groups|identify|mistakes|topic[0-3]|check([0-9]|1[0-5]))$/.test(
+        s,
+      ));
   const requireValid = (condition) => {
     if (!condition)
       throw new Error("Повреждённая или несовместимая копия Judo Kyu.");
@@ -3402,6 +4150,7 @@ const Backup = (() => {
   function validate(s) {
     const questions = new Set([
       ...allStudy,
+      ...termIds,
       ...ids.flat(),
       ...range(exam.length),
     ]);
@@ -3648,6 +4397,68 @@ const Cloud = (() => {
   function accountKey(id) {
     return key + ":drive:" + id;
   }
+  // Only the active tab may resume this short-lived grant. Never put it in
+  // localStorage, the trainer state, a download or a Drive snapshot.
+  const tabKey = "judokyu-1:tab";
+  function rememberTab() {
+    try {
+      if (!profile) return sessionStorage.removeItem(tabKey);
+      const { id, name, token, expires } = profile;
+      sessionStorage.setItem(
+        tabKey,
+        JSON.stringify({ id, name, token, expires }),
+      );
+    } catch {
+      warning = "Браузер блокирует сохранение входа в этой вкладке.";
+    }
+  }
+  function expire(p) {
+    p.token = null;
+    if (p === profile) {
+      rememberTab();
+      fail(p);
+      paint();
+    }
+  }
+  function resume() {
+    if (!configured) return;
+    try {
+      const session = JSON.parse(sessionStorage.getItem(tabKey) || "null");
+      if (!session) return;
+      const cached = JSON.parse(
+        localStorage.getItem(accountKey(session.id)) || "null",
+      );
+      if (!cached?.data || typeof session.id !== "string" || !session.id) {
+        sessionStorage.removeItem(tabKey);
+        return;
+      }
+      const data = Backup.validate(cached.data);
+      profile = {
+        id: session.id,
+        name: session.name,
+        token: session.token,
+        expires: session.expires,
+        base: cached.base,
+        slot: cached.slot,
+        dirty: cached.dirty,
+        conflict: cached.conflict ?? null,
+        remote: cached.remote,
+        synced: cached.synced,
+      };
+      state = data;
+      if (
+        !profile.token ||
+        !Number.isFinite(profile.expires) ||
+        profile.expires <= Date.now()
+      )
+        expire(profile);
+      else if (profile.conflict !== null)
+        warning = "Выбери версию прогресса для синхронизации.";
+      else setTimeout(checkUpdates, 0);
+    } catch {
+      warning = "Не удалось восстановить вход. Войди снова в свой аккаунт.";
+    }
+  }
   function guest() {
     return {
       ...emptyState(),
@@ -3661,10 +4472,18 @@ const Cloud = (() => {
       .join(",");
   }
   function cache(p, data) {
-    // Session credentials and Google profile fields never enter storage or backups.
+    // Keep the cached data separate from the tab session.
     localStorage.setItem(
       accountKey(p.id),
-      JSON.stringify({ data, base: p.base, dirty: p.dirty, slot: p.slot }),
+      JSON.stringify({
+        data,
+        base: p.base,
+        dirty: p.dirty,
+        slot: p.slot,
+        conflict: p.conflict,
+        remote: p.remote,
+        synced: p.synced,
+      }),
     );
   }
   function store(data) {
@@ -3688,7 +4507,7 @@ const Cloud = (() => {
   }
   async function drive(p, path, options = {}, upload = false) {
     if (!p.token || p.expires <= Date.now()) {
-      p.token = null;
+      expire(p);
       throw Error("expired");
     }
     const controller = new AbortController();
@@ -3705,7 +4524,7 @@ const Cloud = (() => {
           credentials: "omit",
         },
       );
-      if (response.status === 401) p.token = null;
+      if (response.status === 401) expire(p);
       if (!response.ok) throw Error("drive");
       if (path.includes("alt=media"))
         return Backup.unpack(await response.text()).data;
@@ -3884,6 +4703,7 @@ const Cloud = (() => {
     profile = p;
     pending = null;
     if (p.conflict === null) warning = "";
+    rememberTab();
     state = data;
     try {
       cache(p, state);
@@ -3942,6 +4762,7 @@ const Cloud = (() => {
       if (profile) {
         profile.token = p.token;
         profile.expires = p.expires;
+        rememberTab();
         connecting = false;
         warning = "";
         paint();
@@ -3957,7 +4778,10 @@ const Cloud = (() => {
       p.slot = cached?.slot;
       if (cached?.dirty) {
         p.dirty = true;
-        if (cached.base !== p.base) showConflict(p, files);
+        if (cached.base !== p.base) {
+          showConflict(p, files);
+          p.base = cached.base;
+        }
         activate(p, Backup.validate(cached.data));
       } else if (files.length) {
         const data = await read(p, files[0]);
@@ -4023,6 +4847,7 @@ const Cloud = (() => {
     p.token = null;
     profile = null;
     warning = "";
+    rememberTab();
     try {
       state = guest();
       if (!p.dirty)
@@ -4100,9 +4925,11 @@ const Cloud = (() => {
             ? "Версии различаются. Перед выбором можно скачать копию."
             : p.dirty
               ? "Есть изменения для отправки."
-              : "Синхронизировано " +
-                new Date(p.synced).toLocaleTimeString("ru") +
-                ". Обновления проверяются каждые 10 секунд, пока вкладка видна.";
+              : !p.synced
+                ? "Проверяем обновления на Диске…"
+                : "Синхронизировано " +
+                  new Date(p.synced).toLocaleTimeString("ru") +
+                  ". Обновления проверяются каждые 10 секунд, пока вкладка видна.";
       if (!p.token)
         desc = "Обновление приостановлено. Изменения остаются в браузере.";
       else if (error && p.conflict === null)
@@ -4132,7 +4959,7 @@ const Cloud = (() => {
     } else if (configured) {
       title = "Гостевой режим";
       desc =
-        "Сейчас прогресс сохраняется только в этом браузере. Войди, чтобы продолжить на другом устройстве. Judo Kyu получит доступ только к своей папке на Google Диске. После перезагрузки войди снова.";
+        "Сейчас прогресс сохраняется только в этом браузере. Войди, чтобы продолжить на другом устройстве. Judo Kyu получит доступ только к своей папке на Google Диске. Вход сохранится при обновлении вкладки. На общем устройстве нажми «Выйти» после занятия.";
       actions = button(
         connecting ? "Подключение…" : "Войти через Google",
         "Cloud.login()",
@@ -4151,6 +4978,7 @@ const Cloud = (() => {
     );
   }
   function checkUpdates() {
+    if (profile?.token && profile.expires <= Date.now()) expire(profile);
     if (!document.hidden && profile) sync("", true);
   }
   function flush() {
@@ -4175,6 +5003,7 @@ const Cloud = (() => {
   });
   return {
     store,
+    resume,
     panel,
     paint,
     login,
@@ -4534,6 +5363,7 @@ function shuffle(a) {
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const photo = range(20);
 const ids = topics.map((rows, i) => rows.map((_, j) => i + "-" + j));
+const packs = makePacks();
 function page(title, desc = "", back = "home", label = "Главная") {
   return `<a class="back" href="#${back}">← &nbsp;${label}</a><h1>${title}</h1>${desc ? "<p>" + desc + "</p>" : ""}`;
 }
@@ -4571,6 +5401,16 @@ function theory() {
     page(
       "Теория",
       "Бланк 1 кю можно пройти на эстонском или русском. Язык вопроса переключается во время теста.",
+    ) +
+    link(
+      "terms",
+      "Словарь дзюдо",
+      vocabulary.length + " терминов · разбор названий всех 100 приёмов",
+    ) +
+    link(
+      "bank",
+      "Все вопросы и ответы",
+      packs.all[1].length + " заданий · полный тест или 10 вопросов по теме",
     ) +
     link(
       "study",
@@ -4622,7 +5462,11 @@ function theory() {
     "<h2>Дополнительные темы DAN</h2><p>Выборка из учебных материалов с ответами по ключам DAN. Это отдельная тренировка на русском, без проходного балла.</p>" +
     titles
       .map((t, i) =>
-        link("topic" + i, t, topics[i].length + " в теме · 10 за попытку"),
+        link(
+          "bank-dan" + i,
+          t,
+          topics[i].length + " в теме · список и тренировка",
+        ),
       )
       .join("")
   );
@@ -4641,8 +5485,9 @@ function about() {
   </article><a class="primary" href="#exam">Начать тест ${arrow}</a>`
   );
 }
-function question(id) {
-  if (typeof id === "string" && id.includes(":")) return generatedQuestion(id);
+function question(id, lang = state.lang) {
+  if (typeof id === "string" && id.includes(":"))
+    return generatedQuestion(id, lang);
   if (typeof id === "string") {
     const [i, j] = id.split("-");
     const [name, ...answers] = topics[i][j];
@@ -4650,13 +5495,11 @@ function question(id) {
     return { name, answers, answer, note: titles[i] + " · по ключу DAN" };
   }
   const [et, ru, answer, note] = exam[id];
-  const [name, ...answers] = (state.lang ? ru : et).split("|");
+  const [name, ...answers] = (lang ? ru : et).split("|");
   const options = answers.length ? answers : et.split("|").slice(1);
   return {
     name,
-    answers: state.lang
-      ? options.map((s) => s.replace(" ja ", " и "))
-      : options,
+    answers: lang ? options.map((s) => s.replace(" ja ", " и ")) : options,
     answer,
     note,
   };
@@ -4665,7 +5508,13 @@ function begin(type) {
   let list,
     title,
     graded = false;
-  if (type === "exam") {
+  const pack = packForTest(type);
+  if (pack) {
+    const [label, items] = packs[pack];
+    const full = type.startsWith("full-");
+    title = label + (full ? " · все вопросы" : " · 10 вопросов");
+    list = full ? shuffle(items) : nextSet(items, 10);
+  } else if (type === "exam") {
     list = photo;
     title = "Пробный экзамен";
     graded = true;
@@ -4730,8 +5579,10 @@ function quiz() {
     q = question(id),
     pick = picks[index],
     last = index === list.length - 1;
-  return `<div class="row"><a class="back" href="#theory">← &nbsp;Теория</a>
-    ${typeof id === "number" || /^(lesson|group):/.test(id) ? `<div class="switch">${["ET", "RU"].map((l, i) => `<button onclick="language(${i})" class="${state.lang === i ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>
+  const pack = packForTest(state.quiz.type);
+  const back = pack === "words" ? "terms" : pack ? "bank-" + pack : "theory";
+  return `<div class="row"><a class="back" href="#${back}">← &nbsp;${pack === "words" ? "Словарь" : pack ? "Вопросы" : "Теория"}</a>
+    ${typeof id === "number" || /^(lesson|group|word):/.test(id) ? `<div class="switch">${["ET", "RU"].map((l, i) => `<button onclick="language(${i})" class="${state.lang === i ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>
     <div class="row"><strong>${title}</strong><b>${index + 1} / ${list.length}</b></div>
     <progress max="${list.length}" value="${index + 1}"></progress>
     <div class="panel quiz"><small>${q.title || (typeof id === "string" ? "DAN" : id < 20 ? "Бланк 1 кю" : "Дополнительный вопрос")}</small>
@@ -4816,6 +5667,12 @@ function result() {
         return `<details class="panel"><summary>${i + 1}. ${q.name}</summary><p>Твой ответ — ${q.answers[letters.indexOf(picks[i])]}</p><strong>Верно — ${q.answers[letters.indexOf(q.answer)]}</strong><p>${q.note}</p>${questionGuide(id)}</details>`;
       })
       .join("") +
+    (packForTest(type)
+      ? link(
+          packForTest(type) === "words" ? "terms" : "bank-" + packForTest(type),
+          "К списку вопросов",
+        )
+      : "") +
     link("plan", "К плану подготовки") +
     link("progress", "Мой прогресс")
   );
@@ -4985,11 +5842,16 @@ function catalog() {
       "Все 100 техник программы 2019 года. В стойке 68 бросков, в партере 10 удержаний, 12 удушающих и 10 болевых. Кнопка «Кодокан» открывает YouTube. В подсказках можно добавить приём в список «В зал».",
     ) +
     link(
+      "terms",
+      "Словарь дзюдо",
+      "Разбор названий · sode — рукав, goshi — бедро",
+    ) +
+    link(
       "groups",
       "Проверить знание групп",
       getLessonProgress(classify) + " верно",
     ) +
-    `<div class="filters"><input type="search" placeholder="Поиск по названию" aria-label="Поиск" oninput="filterTech()"><select aria-label="Группа" onchange="filterTech()"><option value="-1">Все группы</option>${groups.map((g, i) => `<option value="${i}">${g}</option>`).join("")}</select></div>
+    `<div class="filters"><input type="search" placeholder="Название или перевод" aria-label="Поиск" oninput="filterTech()"><select aria-label="Группа" onchange="filterTech()"><option value="-1">Все группы</option>${groups.map((g, i) => `<option value="${i}">${g}</option>`).join("")}</select></div>
   <label><input type="checkbox" id="remaining" onchange="filterTech()">Только неизученные</label><div id="list"></div>`
   );
 }
@@ -5002,7 +5864,7 @@ function learn(id, on) {
   filterTech();
 }
 function filterTech() {
-  const normalize = (s) => s.toLowerCase().replace(/[- ]/g, "");
+  const normalize = cleanTerm;
   const term = normalize(main.querySelector("[type=search]").value),
     g = +main.querySelector("select").value;
   document.querySelector("#list").innerHTML =
@@ -5011,6 +5873,7 @@ function filterTech() {
         const done = state.learned.includes(id);
         const matches =
           (id === 18 && "goshiguruma".startsWith(term)) ||
+          nameSearch[id].some((key) => key.startsWith(term)) ||
           name
             .split("-")
             .some((_, i, parts) =>
@@ -5094,6 +5957,11 @@ function refreshProgress() {
   const pos = window.scrollY;
   const search = main.querySelector("input[type=search]");
   const focused = search === document.activeElement;
+  const termsNames =
+    main
+      .querySelector(".word-switch button:last-child")
+      ?.getAttribute("aria-pressed") === "true";
+  const answersShown = main.querySelector("#show-answers")?.checked;
   const groupValue = main.querySelector("select")?.value;
   const remaining = main.querySelector("#remaining")?.checked;
   const expanded = [...main.querySelectorAll("details")].map((d) => d.open);
@@ -5105,12 +5973,16 @@ function refreshProgress() {
       main.querySelector("select").value = groupValue;
       main.querySelector("#remaining").checked = remaining;
       filterTech();
-    } else findCards(field.value);
+    } else if (route === "terms") showWords(termsNames);
+    else if (main.querySelector("#bank-items")) filterBank(field.value);
+    else findCards(field.value);
     if (focused) {
       field.focus({ preventScroll: true });
       field.setSelectionRange(search.selectionStart, search.selectionEnd);
     }
   }
+  if (answersShown && main.querySelector("#show-answers"))
+    main.querySelector("#show-answers").checked = true;
   main.querySelectorAll("details").forEach((d, i) => {
     if (expanded[i]) d.open = true;
   });
@@ -5121,6 +5993,7 @@ function render() {
   const pages = {
     home,
     theory,
+    terms: dictionary,
     practice,
     catalog,
     progress,
@@ -5134,7 +6007,13 @@ function render() {
   let view = Object.hasOwn(pages, route) ? pages[route] : home;
   let tab = view === home ? "home" : route;
   if (route === "ranks") tab = "progress";
-  if (route === "study") tab = "theory";
+  if (route === "study" || route === "terms") tab = "theory";
+  const section =
+    route === "bank" ? "all" : route.startsWith("bank-") ? route.slice(5) : "";
+  if (Object.hasOwn(packs, section)) {
+    tab = "theory";
+    view = () => bank(section);
+  }
   if (route === "queue" || route === "notes") tab = "practice";
   const chapter = route.match(/^(lesson|check)(0|[1-9]\d*)$/);
   const validChapter = chapter && Number(chapter[2]) < lessons.length;
@@ -5143,6 +6022,7 @@ function render() {
     view = () => lesson(Number(chapter[2]));
   } else if (
     validChapter ||
+    packForTest(route) ||
     /^(exam|mix|drill|mistakes|topic[0-3]|theorytest|groups|identify|daily)$/.test(
       route,
     )
@@ -5173,10 +6053,13 @@ function render() {
   main.classList.toggle("inner", tab !== "home");
   main.innerHTML = view();
   if (tab === "catalog") filterTech();
+  if (route === "terms") showWords();
+  if (section && main.querySelector("#bank-items")) filterBank("");
   Cloud.paint();
   tick();
   window.scrollTo(0, 0);
 }
+Cloud.resume();
 window.addEventListener("hashchange", render);
 render();
 </script>
