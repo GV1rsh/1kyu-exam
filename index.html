@@ -2384,6 +2384,8 @@ const Cloud = (() => {
     tokenClient,
     connecting = false,
     running = false;
+  let checking = false,
+    deferred = false;
   let delay,
     refresh,
     warning = "",
@@ -2533,9 +2535,16 @@ const Cloud = (() => {
       ? "Не удалось связаться с Google Диском. Проверь интернет и повтори попытку."
       : "Сеанс Google истёк. Войди снова в тот же аккаунт.";
   }
-  async function sync(choice = "") {
+  async function sync(choice = "", automatic = false) {
     const p = profile;
-    if (!p || running || !p.token || (p.conflict !== null && !choice)) return;
+    if (
+      !p ||
+      running ||
+      connecting ||
+      !p.token ||
+      (p.conflict !== null && !choice)
+    )
+      return;
     if (
       choice &&
       !confirm(
@@ -2547,38 +2556,50 @@ const Cloud = (() => {
       return;
     clearTimeout(delay);
     running = true;
-    warning = "";
-    paint();
+    checking = automatic && !p.dirty;
+    deferred = false;
+    if (!checking) {
+      warning = "";
+      paint();
+    }
     const initial = JSON.stringify(state);
     try {
       const files = await list(p);
       const revision = stamp(files);
+      if (checking && !p.dirty && revision === p.base && !localFailed) {
+        p.synced = Date.now();
+        warning = "";
+        return;
+      }
       if (choice && p.conflict !== revision) {
         showConflict(p, files);
         return;
       }
-      if (
-        !choice &&
-        revision !== p.base &&
-        (p.dirty || !files.length || location.hash !== "#progress")
-      ) {
+      if (!choice && revision !== p.base && (p.dirty || !files.length)) {
         showConflict(p, files);
         return;
       }
       if (choice === "disk" || (!choice && !p.dirty && revision !== p.base)) {
+        // Never replace an active text editor or a change made during the request.
+        if (automatic && editing()) {
+          deferred = true;
+          return;
+        }
         const remote = await read(p, files[0]);
-        if (
-          initial !== JSON.stringify(state) ||
-          location.hash !== "#progress"
-        ) {
+        if (initial !== JSON.stringify(state)) {
           showConflict(p, files);
           return;
         }
+        if (automatic && editing()) {
+          deferred = true;
+          return;
+        }
+        const changed = initial !== JSON.stringify(remote);
         state = remote;
         p.base = revision;
         p.dirty = false;
         p.conflict = null;
-        render();
+        if (changed) refreshProgress();
       } else if (p.dirty || choice === "local") {
         const snapshot = JSON.stringify(state);
         const saved = await upload(p, files, JSON.parse(snapshot));
@@ -2588,6 +2609,7 @@ const Cloud = (() => {
         p.conflict = null;
         if (p.dirty) schedule();
       }
+      warning = "";
       p.synced = Date.now();
       try {
         cache(p, state);
@@ -2599,6 +2621,7 @@ const Cloud = (() => {
       fail(p);
     } finally {
       running = false;
+      checking = false;
       paint();
     }
   }
@@ -2727,6 +2750,7 @@ const Cloud = (() => {
   }
   function logout() {
     if (running || connecting) return;
+    deferred = false;
     const p = profile;
     if (!p) return;
     if (
@@ -2813,14 +2837,21 @@ const Cloud = (() => {
     const button = (label, fn, primary = false, disabled = false) =>
       `<button class="${primary ? "primary" : "outline"}" onclick="${fn}" ${disabled || running || connecting ? "disabled" : ""}>${label}</button>`;
     if (p) {
-      title = "Google Диск";
-      desc = running
-        ? "Синхронизация…"
-        : p.conflict !== null
-          ? "Версии различаются. Перед выбором можно скачать копию."
-          : p.dirty
-            ? "Есть изменения для отправки."
-            : "Синхронизировано " + new Date(p.synced).toLocaleTimeString("ru");
+      title = "Google Диск · автосинхронизация";
+      desc =
+        running && !checking
+          ? "Синхронизация…"
+          : p.conflict !== null
+            ? "Версии различаются. Перед выбором можно скачать копию."
+            : p.dirty
+              ? "Есть изменения для отправки."
+              : "Синхронизировано " +
+                new Date(p.synced).toLocaleTimeString("ru") +
+                ". Обновления проверяются каждые 10 секунд, пока вкладка видна.";
+      if (!p.token)
+        desc = "Обновление приостановлено. Изменения остаются в браузере.";
+      else if (error && p.conflict === null)
+        desc = "Сайт автоматически повторит попытку.";
       if (!p.token)
         actions += button("Войти заново", "Cloud.login()", true, !tokenClient);
       else if (p.conflict !== null) {
@@ -2859,13 +2890,33 @@ const Cloud = (() => {
       (p || pending)?.name || "";
     area.querySelector(".save-error").textContent = error;
   }
-  window.addEventListener("online", () => sync());
+  function editing() {
+    return document.activeElement?.matches(
+      "main textarea, main input[type=date], main select",
+    );
+  }
+  function checkUpdates() {
+    if (!document.hidden && profile) sync("", true);
+  }
+  function flush() {
+    if (profile?.dirty) sync("", true);
+  }
+  // Background tabs can be suspended indefinitely on mobile. Check immediately
+  // on return and retry transient network failures on the next visible tick.
+  setInterval(checkUpdates, 10000);
+  window.addEventListener("online", checkUpdates);
+  window.addEventListener("focus", checkUpdates);
+  window.addEventListener("pageshow", checkUpdates);
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#progress" || deferred) checkUpdates();
+  });
   document.addEventListener("visibilitychange", () => {
-    if (
-      profile &&
-      (profile.dirty || (!document.hidden && location.hash === "#progress"))
-    )
-      sync();
+    if (document.hidden) flush();
+    else checkUpdates();
+  });
+  document.addEventListener("focusout", () => {
+    if (deferred) setTimeout(checkUpdates, 0);
   });
   return {
     store,
@@ -3446,6 +3497,53 @@ function progress() {
       )
       .join("") || "<p>Здесь появятся результаты завершённых тестов.</p>")
   );
+}
+// Redrawing after a remote save must not start a new quiz or reset a timer.
+// Keep the reader's search, expanded details and scroll position where possible.
+function refreshProgress() {
+  const route = location.hash.slice(1);
+  let next = route;
+  if (main.querySelector(".quiz") && route !== state.quiz?.type) {
+    next = state.quiz ? "resume" : state.result ? "result" : "theory";
+  } else if (route === "mistakes" && !state.quiz && state.errors.length) {
+    next = "theory";
+  } else if (main.querySelector("#clock")) {
+    next =
+      state.ticket === undefined
+        ? "practice"
+        : state.ticket === "random"
+          ? "random"
+          : "ticket" + state.ticket;
+  }
+  if (next !== route) {
+    history.replaceState(null, "", "#" + next);
+    render();
+    return;
+  }
+  const pos = window.scrollY;
+  const search = main.querySelector("input[type=search]");
+  const focused = search === document.activeElement;
+  const groupValue = main.querySelector("select")?.value;
+  const remaining = main.querySelector("#remaining")?.checked;
+  const expanded = [...main.querySelectorAll("details")].map((d) => d.open);
+  render();
+  if (search) {
+    const field = main.querySelector("input[type=search]");
+    field.value = search.value;
+    if (route === "catalog") {
+      main.querySelector("select").value = groupValue;
+      main.querySelector("#remaining").checked = remaining;
+      filterTech();
+    } else findCards(field.value);
+    if (focused) {
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(search.selectionStart, search.selectionEnd);
+    }
+  }
+  main.querySelectorAll("details").forEach((d, i) => {
+    if (expanded[i]) d.open = true;
+  });
+  window.scrollTo(0, pos);
 }
 function render() {
   const route = location.hash.slice(1) || "home";
