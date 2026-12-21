@@ -1013,6 +1013,59 @@ input[type="checkbox"] {
   background: #f8e9e3;
   border-radius: 10px;
 }
+.storage {
+  margin-top: 24px;
+}
+.storage .backups {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.storage-actions button {
+  height: auto;
+  min-height: 44px;
+  padding: 10px 15px;
+  font-size: 14px;
+}
+.storage-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.storage .save-error {
+  color: #ab3022;
+  margin-bottom: 12px;
+}
+.storage .save-error:empty {
+  display: none;
+}
+.inner .storage p {
+  font-size: 15px;
+  margin: 9px 0 16px;
+}
+.progress.attention:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+}
+@media (max-width: 480px) {
+  .storage-actions button {
+    flex: auto;
+  }
+}
+.storage {
+  overflow-wrap: anywhere;
+}
+.storage-actions button {
+  white-space: normal;
+  max-width: 100%;
+}
 </style>
   <!--
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -2057,7 +2110,7 @@ function notes() {
   return (
     page(
       "Записи с тренировок",
-      "Заметки сохраняются на этом устройстве и доступны в обоих режимах. Очисти текст, чтобы удалить запись.",
+      "Заметки доступны в обоих режимах. Очисти текст, чтобы удалить запись.",
       "practice",
       "Практика",
     ) +
@@ -2070,6 +2123,758 @@ function notes() {
       .join("")
   );
 }
+</script>
+    <script>// Treat files and Drive snapshots as untrusted input. Only accept the trainer's
+// data model, never executable markup, arbitrary keys or authentication data.
+const Backup = (() => {
+  const maxBytes = 4 * 1024 * 1024;
+  const object = (v) =>
+    v !== null && typeof v === "object" && !Array.isArray(v);
+  const number = (v) => Number.isSafeInteger(v) && v >= 0;
+  const bool = (v) => typeof v === "boolean";
+  const plain = (s) =>
+    typeof s === "string" && s.length <= 180 && !/[<>&"']/.test(s);
+  const tech = (n) => number(n) && n < techniques.length;
+  const techKey = (s) => tech(Number(s)) && String(Number(s)) === s;
+  const unique = (values, test) =>
+    Array.isArray(values) &&
+    values.every(test) &&
+    new Set(values).size === values.length;
+  const fields = (obj, keys) =>
+    object(obj) && Object.keys(obj).every((k) => keys.includes(k));
+  const map = (obj, keyFn, valueFn) =>
+    object(obj) &&
+    Object.entries(obj).every(([k, v]) => keyFn(k) && valueFn(v));
+  const ticketKey = (k) => /^[0-5]$/.test(k) || k === "random";
+  const testName = (s) =>
+    typeof s === "string" &&
+    /^(exam|mix|theorytest|drill|daily|groups|identify|mistakes|topic[0-3]|check([0-9]|1[0-5]))$/.test(
+      s,
+    );
+  const requireValid = (condition) => {
+    if (!condition)
+      throw new Error("Повреждённая или несовместимая копия Judo Kyu.");
+  };
+
+  function validate(s) {
+    const questions = new Set([
+      ...allStudy,
+      ...ids.flat(),
+      ...range(exam.length),
+    ]);
+    const isQuestion = (id) => questions.has(id);
+    function quiz(q, finished = false) {
+      return (
+        fields(q, [
+          "type",
+          "title",
+          "graded",
+          "list",
+          "index",
+          "picks",
+          "checked",
+          "score",
+          "wrong",
+        ]) &&
+        testName(q.type) &&
+        plain(q.title) &&
+        bool(q.graded) &&
+        unique(q.list, isQuestion) &&
+        q.list.length > 0 &&
+        number(q.index) &&
+        Array.isArray(q.picks) &&
+        q.picks.length <= q.list.length &&
+        q.picks.every((p) => ["A", "B", "C", "D"].includes(p)) &&
+        (q.checked === undefined || bool(q.checked)) &&
+        (finished
+          ? q.index === q.list.length &&
+            q.picks.length === q.list.length &&
+            number(q.score) &&
+            unique(q.wrong, (id) => q.list.includes(id)) &&
+            q.score + q.wrong.length === q.list.length
+          : q.index < q.list.length &&
+            q.index <= q.picks.length &&
+            (!q.checked || q.picks[q.index]))
+      );
+    }
+    requireValid(
+      fields(s, [
+        ...Object.keys(emptyState()),
+        "target",
+        "quiz",
+        "result",
+        "timer",
+        "ticket",
+        "randomTicket",
+        "draws",
+      ]),
+    );
+    requireValid(
+      Array.isArray(s.history) &&
+        s.history.every(
+          (h) =>
+            fields(h, ["date", "title", "total", "score", "graded"]) &&
+            plain(h.date) &&
+            plain(h.title) &&
+            bool(h.graded) &&
+            number(h.total) &&
+            number(h.score) &&
+            h.score <= h.total,
+        ),
+    );
+    requireValid(
+      unique(s.learned, tech) &&
+        unique(s.queue, (id) => tech(id) && !forbidden.has(id)) &&
+        unique(s.errors, isQuestion),
+    );
+    requireValid(
+      map(s.notes, techKey, (t) => typeof t === "string" && t.length <= 800),
+    );
+    requireValid(map(s.marked, ticketKey, (v) => map(v, techKey, bool)));
+    requireValid(
+      map(s.mat, techKey, (v) => map(v, (k) => /^[0-3]$/.test(k), bool)),
+    );
+    requireValid(
+      map(
+        s.reviews,
+        isQuestion,
+        (r) =>
+          fields(r, ["level", "due"]) &&
+          number(r.level) &&
+          r.level <= 5 &&
+          number(r.due),
+      ),
+    );
+    requireValid(map(s.paused, testName, (q) => quiz(q)));
+    if (s.quiz !== undefined) requireValid(quiz(s.quiz));
+    if (s.result !== undefined) requireValid(quiz(s.result, true));
+    if (s.draws !== undefined) requireValid(map(s.draws, techKey, number));
+    if (s.target !== undefined)
+      requireValid(
+        typeof s.target === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(s.target) &&
+          Number.isFinite(Date.parse(s.target)),
+      );
+    if (s.ticket !== undefined)
+      requireValid(
+        ticketKey(String(s.ticket)) &&
+          (number(s.ticket) || s.ticket === "random"),
+      );
+    if (s.randomTicket !== undefined || s.ticket === "random") {
+      const t = s.randomTicket;
+      requireValid(
+        unique(t, (id) => tech(id) && !forbidden.has(id)) &&
+          t.length === 10 &&
+          t.slice(0, 7).every((id) => group(id) < 5) &&
+          group(t[7]) === 5 &&
+          group(t[8]) === 7 &&
+          group(t[9]) === 6,
+      );
+    }
+    if (s.timer !== undefined)
+      requireValid(
+        fields(s.timer, ["end", "left"]) &&
+          (number(s.timer.end) || number(s.timer.left)) &&
+          Object.keys(s.timer).length === 1,
+      );
+    requireValid(
+      bool(s.inGym) && [0, 1].includes(s.lang) && [7, 10].includes(s.minutes),
+    );
+    return s;
+  }
+
+  function pack(data) {
+    return JSON.stringify({
+      format: "judokyu-1",
+      saved: new Date().toISOString(),
+      data: validate(data),
+    });
+  }
+  function unpack(text) {
+    requireValid(typeof text === "string" && new Blob([text]).size <= maxBytes);
+    const file = JSON.parse(text);
+    requireValid(
+      file?.format === "judokyu-1" &&
+        typeof file.saved === "string" &&
+        Number.isFinite(Date.parse(file.saved)),
+    );
+    validate(file.data);
+    return file;
+  }
+  function summary(data) {
+    return (
+      "Тестов — " +
+      data.history.length +
+      ", изучено техник — " +
+      data.learned.length +
+      ", заметок — " +
+      Object.values(data.notes).filter((n) => n.trim()).length +
+      "."
+    );
+  }
+  function download() {
+    try {
+      const data = pack(state);
+      const url = URL.createObjectURL(
+        new Blob([data], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.download =
+        "JudoKyu-" +
+        new Date().toISOString().slice(0, 19).replaceAll(":", "-") +
+        ".json";
+      link.href = url;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      alert("Не удалось создать копию. Данные не изменены.");
+    }
+  }
+  async function restore(input) {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    const owner = Cloud.owner();
+    try {
+      requireValid(file.size <= maxBytes);
+      const copy = unpack(await file.text());
+      if (owner !== Cloud.owner() || Cloud.busy()) throw new Error();
+      const scope = owner
+        ? "в этом профиле и на его Google Диске"
+        : "в гостевом режиме этого браузера";
+      if (
+        !confirm(
+          "Копия от " +
+            new Date(copy.saved).toLocaleString("ru") +
+            ". " +
+            summary(copy.data) +
+            "\n\nЗаменить прогресс " +
+            scope +
+            "? Текущие данные можно сначала сохранить отдельным файлом.",
+        )
+      )
+        return;
+      if (!Cloud.store(copy.data)) throw new Error();
+      state = copy.data;
+      render();
+      alert("Прогресс восстановлен в браузере.");
+    } catch {
+      alert(
+        "Не удалось восстановить копию. Проверь файл Judo Kyu (.json) и свободное место в браузере.",
+      );
+    }
+  }
+  return { pack, unpack, validate, summary, download, restore, maxBytes };
+})();
+</script>
+    <script>// Public OAuth web client ID only. Never put a client secret in a static site.
+const GOOGLE_CLIENT_ID = "";
+const Cloud = (() => {
+  const scope = "https://www.googleapis.com/auth/drive.appdata";
+  const filename = "judokyu-1.json";
+  const root = "https://www.googleapis.com";
+  const configured = !!GOOGLE_CLIENT_ID;
+  const meta = "id,version,modifiedTime,size";
+  const owner = () => profile?.id || null;
+  let profile = null,
+    pending = null,
+    tokenClient,
+    connecting = false,
+    running = false;
+  let delay,
+    refresh,
+    warning = "",
+    localFailed = false;
+  function accountKey(id) {
+    return key + ":drive:" + id;
+  }
+  function guest() {
+    return {
+      ...emptyState(),
+      ...JSON.parse(localStorage.getItem(key) || "{}"),
+    };
+  }
+  function stamp(files) {
+    return files
+      .map((f) => f.id + ":" + f.version)
+      .sort()
+      .join(",");
+  }
+  function cache(p, data) {
+    // Session credentials and Google profile fields never enter storage or backups.
+    localStorage.setItem(
+      accountKey(p.id),
+      JSON.stringify({ data, base: p.base, dirty: p.dirty, slot: p.slot }),
+    );
+  }
+  function store(data) {
+    const p = profile;
+    try {
+      if (p) {
+        p.dirty = true;
+        cache(p, data);
+      } else localStorage.setItem(key, JSON.stringify(data));
+      localFailed = false;
+    } catch {
+      localFailed = true;
+    }
+    if (p && p.conflict === null && p.token) schedule();
+    paint();
+    return !localFailed;
+  }
+  function schedule(ms = 1400) {
+    clearTimeout(delay);
+    delay = setTimeout(() => sync(), ms);
+  }
+  async function drive(p, path, options = {}, upload = false) {
+    if (!p.token || p.expires <= Date.now()) {
+      p.token = null;
+      throw Error("expired");
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(
+        root + (upload ? "/upload" : "") + "/drive/v3/" + path,
+        {
+          ...options,
+          signal: controller.signal,
+          headers: { ...options.headers, Authorization: "Bearer " + p.token },
+          cache: "no-store",
+          redirect: "error",
+          credentials: "omit",
+        },
+      );
+      if (response.status === 401) p.token = null;
+      if (!response.ok) throw Error("drive");
+      if (path.includes("alt=media"))
+        return Backup.unpack(await response.text()).data;
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  async function list(p) {
+    const files = [];
+    let next;
+    do {
+      const query = new URLSearchParams({
+        spaces: "appDataFolder",
+        q: "name = '" + filename + "' and trashed = false",
+        fields: "nextPageToken,files(" + meta + ")",
+        orderBy: "modifiedTime desc",
+        pageSize: 100,
+      });
+      if (next) query.set("pageToken", next);
+      const page = await drive(p, "files?" + query);
+      if (!Array.isArray(page.files)) throw Error("list");
+      files.push(...page.files);
+      next = page.nextPageToken;
+    } while (next);
+    return files;
+  }
+  async function read(p, file) {
+    if (Number(file.size) > Backup.maxBytes) throw Error("size");
+    return drive(p, "files/" + encodeURIComponent(file.id) + "?alt=media");
+  }
+  // Each browser writes to its own file. This keeps simultaneous edits on
+  // another device intact until the owner chooses a snapshot.
+  async function upload(p, files, data) {
+    const body = Backup.pack(data);
+    if (new Blob([body]).size > Backup.maxBytes) throw Error("size");
+    if (files.some((f) => f.id === p.slot)) {
+      return drive(
+        p,
+        "files/" +
+          encodeURIComponent(p.slot) +
+          "?uploadType=media&fields=" +
+          meta,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body,
+        },
+        true,
+      );
+    }
+    const boundary = "jk-" + crypto.randomUUID();
+    const info = JSON.stringify({
+      name: filename,
+      parents: ["appDataFolder"],
+      mimeType: "application/json",
+    });
+    const part =
+      "--" +
+      boundary +
+      "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n";
+    return drive(
+      p,
+      "files?uploadType=multipart&fields=" + meta,
+      {
+        method: "POST",
+        headers: { "Content-Type": "multipart/related; boundary=" + boundary },
+        body:
+          part + info + "\r\n" + part + body + "\r\n--" + boundary + "--\r\n",
+      },
+      true,
+    );
+  }
+  function showConflict(p, files) {
+    p.conflict = stamp(files);
+    p.remote = files[0]?.modifiedTime;
+    warning =
+      "На другом устройстве данные изменились. Выбери версию в разделе «Мой прогресс».";
+  }
+  function fail(p) {
+    warning = p.token
+      ? "Не удалось связаться с Google Диском. Проверь интернет и повтори попытку."
+      : "Сеанс Google истёк. Войди снова в тот же аккаунт.";
+  }
+  async function sync(choice = "") {
+    const p = profile;
+    if (!p || running || !p.token || (p.conflict !== null && !choice)) return;
+    if (
+      choice &&
+      !confirm(
+        choice === "disk"
+          ? "Загрузить последнюю версию с Диска вместо текущей? Сначала можно скачать файл с текущими результатами."
+          : "Сделать данные этого устройства основной копией на Диске?",
+      )
+    )
+      return;
+    clearTimeout(delay);
+    running = true;
+    warning = "";
+    paint();
+    const initial = JSON.stringify(state);
+    try {
+      const files = await list(p);
+      const revision = stamp(files);
+      if (choice && p.conflict !== revision) {
+        showConflict(p, files);
+        return;
+      }
+      if (
+        !choice &&
+        revision !== p.base &&
+        (p.dirty || !files.length || location.hash !== "#progress")
+      ) {
+        showConflict(p, files);
+        return;
+      }
+      if (choice === "disk" || (!choice && !p.dirty && revision !== p.base)) {
+        const remote = await read(p, files[0]);
+        if (
+          initial !== JSON.stringify(state) ||
+          location.hash !== "#progress"
+        ) {
+          showConflict(p, files);
+          return;
+        }
+        state = remote;
+        p.base = revision;
+        p.dirty = false;
+        p.conflict = null;
+        render();
+      } else if (p.dirty || choice === "local") {
+        const snapshot = JSON.stringify(state);
+        const saved = await upload(p, files, JSON.parse(snapshot));
+        p.slot = saved.id;
+        p.base = stamp([...files.filter((f) => f.id !== saved.id), saved]);
+        p.dirty = snapshot !== JSON.stringify(state);
+        p.conflict = null;
+        if (p.dirty) schedule();
+      }
+      p.synced = Date.now();
+      try {
+        cache(p, state);
+        localFailed = false;
+      } catch {
+        localFailed = true;
+      }
+    } catch {
+      fail(p);
+    } finally {
+      running = false;
+      paint();
+    }
+  }
+  function activate(p, data) {
+    profile = p;
+    pending = null;
+    if (p.conflict === null) warning = "";
+    state = data;
+    try {
+      cache(p, state);
+      localFailed = false;
+    } catch {
+      localFailed = true;
+    }
+    if (location.hash !== "#progress") location.hash = "progress";
+    else render();
+    if (p.dirty && p.conflict === null) schedule(0);
+  }
+  function startAccount(copyGuest) {
+    if (!pending) return;
+    const p = pending;
+    if (
+      copyGuest &&
+      !confirm(
+        "Скопировать гостевые результаты и заметки в выбранный аккаунт? Копия останется в гостевом режиме этого браузера.",
+      )
+    )
+      return;
+    p.dirty = true;
+    activate(p, copyGuest ? state : emptyState());
+  }
+  async function authorized(response) {
+    if (!connecting) return;
+    clearTimeout(refresh);
+    if (!response.access_token || response.error) {
+      cancel("Доступ не предоставлен. Данные не изменены.");
+      return;
+    }
+    const p = {
+      token: response.access_token,
+      expires: Date.now() + Number(response.expires_in) * 1000,
+      conflict: null,
+      dirty: false,
+    };
+    try {
+      const { user } = await drive(
+        p,
+        "about?fields=user(permissionId,displayName,emailAddress)",
+      );
+      if (!user?.permissionId) throw Error("account");
+      p.id = user.permissionId;
+      p.name = user.emailAddress || user.displayName || "Google Диск";
+      if (profile && p.id !== owner()) {
+        cancel(
+          "Выбран другой аккаунт. Для смены пользователя сначала выйди из текущего профиля.",
+        );
+        return;
+      }
+      if (profile) {
+        profile.token = p.token;
+        profile.expires = p.expires;
+        connecting = false;
+        warning = "";
+        paint();
+        if (profile.conflict === null) await sync();
+        return;
+      }
+      const cached = JSON.parse(
+        localStorage.getItem(accountKey(p.id)) || "null",
+      );
+      const files = await list(p);
+      if (!connecting) return;
+      p.base = stamp(files);
+      p.slot = cached?.slot;
+      if (cached?.dirty) {
+        p.dirty = true;
+        if (cached.base !== p.base) showConflict(p, files);
+        activate(p, Backup.validate(cached.data));
+      } else if (files.length) {
+        const data = await read(p, files[0]);
+        p.synced = Date.now();
+        activate(p, data);
+      } else if (cached?.data) {
+        p.dirty = true;
+        showConflict(p, files);
+        activate(p, Backup.validate(cached.data));
+      } else {
+        pending = p;
+      }
+    } catch {
+      warning =
+        "Не удалось открыть профиль. Проверь доступ к Google Диску и разрешение приложения. Гостевые данные сохранены отдельно.";
+    } finally {
+      connecting = false;
+      paint();
+    }
+  }
+  function cancel(message = "") {
+    connecting = false;
+    pending = null;
+    warning = message;
+    clearTimeout(refresh);
+    paint();
+  }
+  function login() {
+    if (!tokenClient || connecting || running || pending) return;
+    connecting = true;
+    warning = "";
+    paint();
+    refresh = setTimeout(
+      () =>
+        cancel(
+          "Вход не завершён. Открой сайт в обычном браузере и разреши всплывающие окна.",
+        ),
+      120000,
+    );
+    try {
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    } catch {
+      cancel("Не удалось открыть окно Google.");
+    }
+  }
+  function logout() {
+    if (running || connecting) return;
+    const p = profile;
+    if (!p) return;
+    if (
+      p.dirty &&
+      !confirm(
+        "Изменения ещё не отправлены. На этом устройстве их можно открыть при следующем входе в тот же аккаунт. Выйти?",
+      )
+    )
+      return;
+    if (localFailed && p.dirty) {
+      alert("Сначала выгрузи копию в файл и освободи место для сохранения.");
+      return;
+    }
+    clearTimeout(delay);
+    p.token = null;
+    profile = null;
+    warning = "";
+    try {
+      state = guest();
+      if (!p.dirty)
+        localStorage.setItem(
+          accountKey(p.id),
+          JSON.stringify({ slot: p.slot }),
+        );
+    } catch {
+      state = emptyState();
+      localFailed = true;
+    }
+    render();
+  }
+  function loadGoogle() {
+    if (!configured || tokenClient || document.getElementById("google-auth"))
+      return;
+    const script = document.createElement("script");
+    script.id = "google-auth";
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = () => {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope,
+        include_granted_scopes: false,
+        callback: authorized,
+        error_callback: () =>
+          cancel("Вход отменён или браузер заблокировал окно Google."),
+      });
+      paint();
+    };
+    script.onerror = () => {
+      script.remove();
+      warning =
+        "Google недоступен. Проверь соединение и открой раздел ещё раз.";
+      paint();
+    };
+    document.head.append(script);
+  }
+  function panel() {
+    loadGoogle();
+    return `<section class="panel storage">
+      <div id="account"></div>
+      <details class="backups" ${configured ? "" : "open"}><summary>Резервная копия</summary>
+      <p>Нажми «Скачать копию». Файл JudoKyu появится в загрузках. Сохрани его в iCloud или на Google Диске. Для переноса на другой телефон нажми там «Восстановить» и выбери этот файл. В копии есть личные заметки.</p>
+      <div class="storage-actions"><button class="outline" onclick="Backup.download()">Скачать копию</button>
+      <button class="outline" onclick="document.getElementById('backup-file').click()">Восстановить</button>
+      <input type="file" id="backup-file" hidden accept=".json,application/json" onchange="Backup.restore(this)"></div>
+      </details></section>`;
+  }
+  function paint() {
+    const area = document.getElementById("account");
+    const error = localFailed
+      ? "Браузер не смог сохранить данные. Скачай резервную копию."
+      : warning;
+    const badge = document.querySelector("header .progress");
+    if (badge) {
+      badge.classList.toggle("attention", !!error || !!profile?.dirty);
+      badge.title = error || "Мой прогресс";
+    }
+    if (!area) return;
+    const p = profile;
+    let title = "Автосохранение на устройстве",
+      desc =
+        "Тесты, отметки и заметки сохраняются в этом браузере. Открывай сайт в нём же, без режима инкогнито.",
+      actions = "";
+    const button = (label, fn, primary = false, disabled = false) =>
+      `<button class="${primary ? "primary" : "outline"}" onclick="${fn}" ${disabled || running || connecting ? "disabled" : ""}>${label}</button>`;
+    if (p) {
+      title = "Google Диск";
+      desc = running
+        ? "Синхронизация…"
+        : p.conflict !== null
+          ? "Версии различаются. Перед выбором можно скачать копию."
+          : p.dirty
+            ? "Есть изменения для отправки."
+            : "Синхронизировано " + new Date(p.synced).toLocaleTimeString("ru");
+      if (!p.token)
+        actions += button("Войти заново", "Cloud.login()", true, !tokenClient);
+      else if (p.conflict !== null) {
+        if (p.remote)
+          actions += button("Загрузить с Диска", "Cloud.sync('disk')");
+        actions += button("Сохранить эту версию", "Cloud.sync('local')");
+      } else actions += button("Синхронизировать", "Cloud.sync()", true);
+      actions += button("Выйти", "Cloud.logout()");
+    } else if (pending) {
+      title = "Первый вход";
+      desc =
+        "На Диске пока нет прогресса. " +
+        Backup.summary(state) +
+        " Переноси только свои данные.";
+      actions =
+        button(
+          "Скопировать гостевой прогресс",
+          "Cloud.startAccount(true)",
+          true,
+        ) +
+        button("Начать с нуля", "Cloud.startAccount(false)") +
+        button("Отмена", "Cloud.cancel()");
+    } else if (configured) {
+      title = "Гостевой режим";
+      desc =
+        "Гостевые записи видны в этом браузере. Войди для автосохранения в закрытой папке Judo Kyu на своём Google Диске. После перезагрузки войди снова.";
+      actions = button(
+        connecting ? "Подключение…" : "Войти через Google",
+        "Cloud.login()",
+        true,
+        !tokenClient,
+      );
+    }
+    area.innerHTML = `<strong>${title}</strong><small id="account-name"></small><p role="status">${desc}</p><small class="save-error"></small><div class="storage-actions">${actions}</div>`;
+    area.querySelector("#account-name").textContent =
+      (p || pending)?.name || "";
+    area.querySelector(".save-error").textContent = error;
+  }
+  window.addEventListener("online", () => sync());
+  document.addEventListener("visibilitychange", () => {
+    if (
+      profile &&
+      (profile.dirty || (!document.hidden && location.hash === "#progress"))
+    )
+      sync();
+  });
+  return {
+    store,
+    panel,
+    paint,
+    login,
+    logout,
+    startAccount,
+    sync,
+    cancel,
+    owner,
+    busy: () => running || connecting || !!pending,
+  };
+})();
 </script>
     <script>const main = document.querySelector("main");
 const arrow =
@@ -2091,30 +2896,28 @@ const group = (id) =>
   [16, 26, 47, 52, 68, 78, 90, 100].findIndex((end) => id < end);
 const letters = "ABCD";
 const key = "judokyu-1";
-let state = {
-  history: [],
-  reviews: {},
-  paused: {},
-  errors: [],
-  learned: [],
-  marked: {},
-  inGym: false,
-  mat: {},
-  queue: [],
-  notes: {},
-  lang: 0,
-  minutes: 7,
-};
+function emptyState() {
+  return {
+    history: [],
+    reviews: {},
+    paused: {},
+    errors: [],
+    learned: [],
+    marked: {},
+    inGym: false,
+    mat: {},
+    queue: [],
+    notes: {},
+    lang: 0,
+    minutes: 7,
+  };
+}
+let state = emptyState();
 try {
   Object.assign(state, JSON.parse(localStorage.getItem(key)));
 } catch {}
 function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    document.querySelector("footer span").textContent =
-      "Хранение в браузере недоступно";
-  }
+  Cloud.store(state);
 }
 function shuffle(a) {
   const copy = [...a];
@@ -2602,7 +3405,8 @@ function progress() {
     ...state.history.filter((r) => r.graded).map((r) => r.score),
   );
   return (
-    page("Мой прогресс", "Результаты сохраняются в этом браузере.") +
+    page("Мой прогресс") +
+    Cloud.panel() +
     link("plan", "Мой план подготовки", planTitle()) +
     link("study", "Задания курса", getLessonProgress(allStudy) + " верно") +
     link(
@@ -2693,6 +3497,7 @@ function render() {
   main.classList.toggle("inner", tab !== "home");
   main.innerHTML = view();
   if (tab === "catalog") filterTech();
+  Cloud.paint();
   tick();
   window.scrollTo(0, 0);
 }
