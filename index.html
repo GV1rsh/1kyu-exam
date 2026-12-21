@@ -2370,12 +2370,13 @@ const Backup = (() => {
 })();
 </script>
     <script>// Public OAuth web client ID only. Never put a client secret in a static site.
-const GOOGLE_CLIENT_ID = "";
+const GOOGLE_CLIENT_ID =
+  "876020470590-dcp56gsve9s4kheuk36krm3sfq9jvbju.apps.googleusercontent.com";
 const Cloud = (() => {
   const scope = "https://www.googleapis.com/auth/drive.appdata";
   const filename = "judokyu-1.json";
   const root = "https://www.googleapis.com";
-  const configured = !!GOOGLE_CLIENT_ID;
+  const configured = !!GOOGLE_CLIENT_ID && location.protocol !== "file:";
   const meta = "id,version,modifiedTime,size";
   const owner = () => profile?.id || null;
   let profile = null,
@@ -2633,7 +2634,11 @@ const Cloud = (() => {
     if (!connecting) return;
     clearTimeout(refresh);
     if (!response.access_token || response.error) {
-      cancel("Доступ не предоставлен. Данные не изменены.");
+      cancel(
+        response.error === "access_denied"
+          ? "Google не разрешил вход. Проверь, что выбрал аккаунт из списка тестовых пользователей и разрешил доступ к папке приложения."
+          : "Вход не завершён. Данные не изменены.",
+      );
       return;
     }
     const p = {
@@ -2773,7 +2778,7 @@ const Cloud = (() => {
     script.onerror = () => {
       script.remove();
       warning =
-        "Google недоступен. Проверь соединение и открой раздел ещё раз.";
+        "Не удалось загрузить вход Google. Проверь соединение и открой раздел ещё раз. Прогресс по-прежнему сохраняется в браузере.";
       paint();
     };
     document.head.append(script);
@@ -2841,7 +2846,7 @@ const Cloud = (() => {
     } else if (configured) {
       title = "Гостевой режим";
       desc =
-        "Гостевые записи видны в этом браузере. Войди для автосохранения в закрытой папке Judo Kyu на своём Google Диске. После перезагрузки войди снова.";
+        "Сейчас прогресс сохраняется только в этом браузере. Войди, чтобы продолжить на другом устройстве. Judo Kyu получит доступ только к своей папке на Google Диске. После перезагрузки войди снова.";
       actions = button(
         connecting ? "Подключение…" : "Войти через Google",
         "Cloud.login()",
