@@ -2683,6 +2683,64 @@ select {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Thematic reading mode for the judo glossary */
+.lex-list {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffefa;
+  padding: 0 18px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.lex-list > div {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 12px;
+  padding: 13px 0;
+  overflow-wrap: anywhere;
+}
+.lex-list > div + div {
+  border-top: 1px solid var(--line);
+}
+.lex-list dt {
+  font-weight: 800;
+}
+.lex-list dd {
+  margin: 0;
+}
+.lex-list small {
+  font-size: 14px;
+  color: #625f59;
+}
+.lex-list dd small {
+  margin-top: 3px;
+}
+.lex-list dd small:before {
+  content: "ET";
+  font-weight: 800;
+  font-size: 10px;
+  color: #a52a1c;
+  vertical-align: 1px;
+  letter-spacing: 0.03em;
+  margin-right: 6px;
+}
+@media (max-width: 480px) {
+  .lex-list {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .lex-list > div {
+    gap: 9px;
+  }
+  .lex-list small {
+    font-size: 13px;
+  }
+  .lexicon .reader-tools a {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
 </style>
   <!--
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -3454,14 +3512,13 @@ function breakdown(id) {
 }
 function dictionary() {
   return (
-    page(
-      "Словарь дзюдо",
-      "Ищи по-японски, по-русски или по-эстонски. В названии приёма одно слово может менять звучание, например koshi → goshi.",
-      "theory",
-      "Теория",
+    `<div class="reader-tools"><a href="#theory">← Теория</a><a href="#cards">Карточки слов ${arrow}</a></div><h1>Словарь дзюдо</h1>` +
+    link(
+      "lexicon",
+      "Читать словарь по темам",
+      wordTopics.length + " тем с примерами · русский и эстонский",
     ) +
     packActions("words") +
-    link("cards", "Карточки слов", "Проверь себя без вариантов ответа") +
     `<div class="word-finder"><input id="word-search" type="search" autocomplete="off" placeholder="Sode, рукав, varrukas…" aria-label="Поиск по словарю" oninput="showWords()">
     <div class="examples"><span>Примеры</span>${["Sode", "O-soto-gari", "Goshi"].map((w) => `<button onclick="lookupWord('${w}')">${w}</button>`).join("")}</div></div>
     <div class="word-switch"><button aria-pressed="true" onclick="showWords(false)">Слова · ${vocabulary.length}</button><button aria-pressed="false" onclick="showWords(true)">Приёмы · ${techniques.length}</button></div>
@@ -3531,6 +3588,145 @@ function showWords(names = false) {
       : query && entries.length > 5 && cards.length > 0 && cards.length <= 3
         ? techniquesList + list
         : list + techniquesList;
+}
+</script>
+    <script>// These are the stable question indexes in glossary.js. Keep the quiz and
+// the reading edition on the same translations, including distinct homonyms.
+const wordTopics = [
+  {
+    title: "Как читать название броска",
+    text: "Прочитай O-soto-gari с конца. Gari означает подбив, soto указывает на внешнюю сторону, а O — на большой размах. Вместе получается «большой наружный подбив». В составе названия kari часто звучит как gari.",
+    ids: [4, 5, 6, 7, 8, 11, 9, 10, 12, 13, 14, 15, 21, 3],
+    example: "O-soto-gari и O-soto-otoshi",
+    note: "В первом броске виден маховый подбив. Во втором тори блокирует ногу уке и опускает корпус. Изменилось только последнее слово.",
+  },
+  {
+    title: "Форма, пояс и зал",
+    text: "Название приёма иногда подсказывает, за что берутся. Sode — рукав куртки, eri — её отворот. В названии Sode-tsurikomi-goshi первое слово указывает именно на рукав.",
+    ids: [0, 66, 20, 89, 91, 92, 90, 93, 99, 100, 175, 176],
+    example: "Sode-tsurikomi-goshi",
+    note: "Sode — рукав, tsurikomi — подъём с тягой внутрь, goshi — бедро. Это бросок через бедро с подъёмом за рукав. Koshi в составе слова звучит как goshi.",
+  },
+  {
+    title: "Части тела",
+    text: "Слово te обычно указывает на кисть, а ude — на руку от плеча до кисти. Ashi означает ногу или стопу, hiza — колено, kibisu — пятку.",
+    ids: [77, 72, 68, 26, 18, 75, 17, 76, 30, 35, 37, 29, 71],
+    example: "Hiza-guruma и Kata-guruma",
+    note: "У обоих названий есть общее слово guruma — колесо. В первом случае ось вращения проходит у колена, во втором уке оказывается на плечах тори.",
+  },
+  {
+    title: "Стороны и направления",
+    text: "На экзамене могут попросить показать приём в обе стороны. Migi означает правую сторону, hidari — левую. В названиях движений mae указывает вперёд, ushiro — назад.",
+    ids: [96, 97, 98, 34, 45, 44, 22, 57, 59, 58, 36, 38, 39],
+    example: "Yoko-shiho-gatame и Tate-shiho-gatame",
+    note: "При yoko тори удерживает уке поперёк сбоку. При tate он находится сверху вдоль корпуса. Окончание shiho-gatame у обоих удержаний общее.",
+  },
+  {
+    title: "Действия в названиях",
+    text: "Короткие слова часто соединяются. Например, tsuri передаёт идею подъёма, а komi — движения внутрь. Вместе tsurikomi описывает подъём с одновременной тягой.",
+    ids: [1, 2, 78, 42, 80, 47, 79, 19, 25, 31, 32, 33, 49, 50],
+    example: "Harai-goshi и Hane-goshi",
+    note: "В Harai-goshi виден сметающий мах почти прямой ноги. В Hane-goshi работает согнутая нога, а движение напоминает пружину. Оба броска относятся к Koshi-waza.",
+  },
+  {
+    title: "Образные названия",
+    text: "Некоторые названия проще запомнить через образ. В Yama-arashi соединяются «гора» и «буря». В Tani-otoshi слово tani означает долину, а otoshi — сбрасывание.",
+    ids: [23, 24, 46, 40, 41, 43, 27, 28, 51, 52, 53],
+    example: "Kani-basami",
+    note: "Kani — краб, basami — ножницы. По этим словам можно узнать название. Kani-basami и Kawazu-gake запрещены в соревнованиях. Изучай их только для распознавания.",
+  },
+  {
+    title: "Контроль и партер",
+    text: "Окончание gatame часто встречается в названиях удержаний, но одной этой подсказки мало. Например, Kesa-gatame — удержание, а Ude-hishigi-juji-gatame — болевой на локоть. Ищи также слово hishigi.",
+    ids: [55, 54, 56, 60, 61, 62, 63, 64, 65, 67, 69, 70, 73, 74],
+    example: "Три значения kata",
+    note: "В Kata-guruma это плечо, в Kata-juji-jime — одна сторона, а в Nage-no-kata — установленная форма показа. Значение зависит от всего названия.",
+  },
+  {
+    title: "Люди и этикет",
+    text: "На одном упражнении ты можешь быть тори, а после смены ролей — уке. Тори выполняет приём, уке принимает его. Оба отвечают за безопасность друг друга.",
+    ids: [83, 81, 82, 86, 85, 84, 87, 88, 103, 104, 105, 106, 107, 108],
+    example: "Rei на татами",
+    note: "При выходе на татами поклонись. В паре поблагодари партнёра поклоном перед упражнением и после него. Ritsu-rei — поклон стоя, za-rei — на коленях.",
+  },
+  {
+    title: "Стойки, захваты и шаги",
+    text: "В естественной стойке shizentai удобно менять направление. В защитной стойке jigotai ноги стоят шире, а центр тяжести ниже. Затем посмотри, какой захват у каждого партнёра.",
+    ids: [101, 102, 118, 119, 113, 114, 115, 116, 117, 120, 121, 122],
+    example: "Ai-yotsu или Kenka-yotsu",
+    note: "У обоих правый захват или у обоих левый — ai-yotsu. У одного правый, у другого левый — kenka-yotsu. На эстонском слово haare означает захват.",
+  },
+  {
+    title: "Повороты и страховка",
+    text: "У слов с одинаковым началом могут быть разные окончания. Sabaki связано с перемещением корпуса, ukemi — со страховкой при падении. Слово mawari добавляет вращение.",
+    ids: [123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133],
+    example: "Mae-sabaki и Mae-ukemi",
+    note: "Общее слово mae задаёт направление вперёд. В первом случае речь о движении корпуса, во втором — о падении. Отрабатывай страховку на татами с тренером.",
+  },
+  {
+    title: "Бросок и тренировка",
+    text: "У броска три фазы. Сначала тори нарушает равновесие уке, затем занимает положение для броска и завершает его. На экзамене важно назвать фазы в этом порядке.",
+    ids: [109, 110, 111, 139, 140, 141, 142, 112, 134, 135, 136, 137, 138],
+    example: "Uchikomi и Nagekomi",
+    note: "При uchikomi повторяют вход без броска. При nagekomi бросок завершают. В свободной тренировочной схватке randori момент для входа нужно найти самому.",
+  },
+  {
+    title: "Группы техник",
+    text: "В классификации сначала отличи бросок от контроля. У бросков есть две ветви. В tachi-waza спортсмен бросает из стойки. В sutemi-waza он использует собственное падение.",
+    ids: [48, 143, 144, 148, 149, 150, 145, 146, 147, 151, 152, 153, 154, 155],
+    example: "Uchi-mata и Harai-goshi",
+    note: "Uchi-mata относится к Ashi-waza, потому что решающее движение выполняет нога. Harai-goshi относится к Koshi-waza — броскам бедром.",
+  },
+  {
+    title: "Команды судьи",
+    text: "Сначала различи начало, паузу и конец схватки. Hajime разрешает бороться, mate временно останавливает поединок, а sore-made завершает его. При сигнале сдачи сразу отпусти партнёра.",
+    ids: [156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 94, 95],
+    example: "Osaekomi и Toketa",
+    note: "После osaekomi начинается отсчёт удержания. Toketa означает, что удержание сорвано. Отсчёт остановлен, но сама схватка может продолжаться.",
+  },
+  {
+    title: "Оценки и победа",
+    text: "Два waza-ari дают ippon и победу. Несколько yuko не складываются в waza-ari. За уклонение от захвата дают shido. Третье shido означает дисквалификацию.",
+    ids: [166, 167, 168, 169, 16, 170, 171, 172, 173, 174],
+    example: "Ippon в счёте и в названии",
+    note: "В счёте ippon — высшая оценка. В Ippon-seoi-nage это указание на одну руку. Hikiwake и hantei встречаются в старых материалах. При равном счёте в личной взрослой схватке IJF назначают golden score.",
+  },
+];
+
+function wordPage(i) {
+  return i === 0 ? "lexicon" : "lexicon" + (i + 1);
+}
+function wordSection(topic) {
+  return `<h1>${topic.title}</h1>
+    <p>${topic.text}</p>
+    <dl class="lex-list">${topic.ids
+      .map((id) => {
+        const [term, ru, et, context] = vocabulary[id];
+        return `<div><dt>${term}${context ? `<small>${context}</small>` : ""}</dt><dd>${ru}<small lang="et">${et}</small></dd></div>`;
+      })
+      .join("")}</dl>
+    <aside><b>${topic.example}</b><span>${topic.note}</span></aside>`;
+}
+function wordbook(i) {
+  const next = wordTopics[i + 1];
+  return `<div class="reader lexicon">
+    <div class="reader-tools">
+      <a class="back" href="#terms">← Словарь дзюдо</a>
+      <a href="https://gv1rsh.github.io/1kyu-exam/judo-words.pdf" target="_blank" rel="noopener">PDF · все темы ${arrow}</a>
+    </div>
+    <div class="reader-index">
+      <span>Тема ${i + 1} из ${wordTopics.length}</span>
+      <label>Все темы <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <select aria-label="Выбрать тему словаря" onchange="location.hash=this.value">
+        ${wordTopics.map((topic, n) => `<option value="${wordPage(n)}" ${i === n ? "selected" : ""}>${n + 1}. ${topic.title}</option>`).join("")}</select>
+      </label>
+    </div>
+    ${wordSection(wordTopics[i])}
+    <div class="reader-end">
+      ${i ? `<a class="outline" aria-label="Предыдущая тема" href="#${wordPage(i - 1)}">${arrow}</a>` : ""}
+      ${next ? `<a href="#${wordPage(i + 1)}" class="primary">${next.title}${arrow}</a>` : `<a class="primary" href="#terms">К словарю ${arrow}</a>`}
+    </div>
+  </div>`;
 }
 </script>
     <script>// The bank, quick sets and full runs reuse the same IDs as the current quizzes.
@@ -6749,7 +6945,7 @@ function theory() {
     link(
       "terms",
       "Словарь дзюдо",
-      vocabulary.length + " терминов · разбор 100 названий",
+      vocabulary.length + " терминов по темам · 100 приёмов",
     ) +
     link(
       "cards",
@@ -7396,6 +7592,11 @@ function render() {
   let tab = view === home ? "home" : route;
   if (route === "compare") tab = "practice";
   if (route === "cards") tab = "theory";
+  const wordIndex = wordTopics.findIndex((_, i) => route === wordPage(i));
+  if (wordIndex !== -1) {
+    tab = "theory";
+    view = () => wordbook(wordIndex);
+  }
   const chapterIndex = chapters.findIndex((_, i) => route === readingRoute(i));
   if (chapterIndex !== -1) {
     tab = "theory";
